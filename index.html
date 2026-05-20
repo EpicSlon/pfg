@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Квиз: Основы предпринимательства и финансовой грамотности</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Onest:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0a0c14;
+    --surface: #111420;
+    --surface2: #171b2e;
+    --border: #1e2540;
+    --accent: #4f8ef7;
+    --accent2: #7c5cfc;
+    --gold: #f5c842;
+    --green: #2dd4a0;
+    --red: #f25f5c;
+    --text: #e8eaf6;
+    --muted: #6b7394;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Onest', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* BACKGROUND GRID */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(79,142,247,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,142,247,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .glow-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb1 { width: 500px; height: 500px; top: -100px; left: -100px; background: rgba(79,142,247,0.12); }
+  .orb2 { width: 400px; height: 400px; bottom: -80px; right: -80px; background: rgba(124,92,252,0.1); }
+
+  #app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 780px;
+    padding: 24px 20px 60px;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    padding: 40px 0 36px;
+  }
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(79,142,247,0.1);
+    border: 1px solid rgba(79,142,247,0.25);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .header h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(20px, 4vw, 30px);
+    font-weight: 800;
+    line-height: 1.2;
+    background: linear-gradient(135deg, #fff 0%, #a0b4ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 12px;
+  }
+  .header p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* START SCREEN */
+  #start-screen {
+    text-align: center;
+    padding: 20px 0;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 32px 0;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 12px;
+  }
+  .stat-card .num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .stat-card .label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .btn-start {
+    width: 100%;
+    max-width: 360px;
+    padding: 18px 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Unbounded', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.18s, box-shadow 0.18s;
+    box-shadow: 0 8px 32px rgba(79,142,247,0.3);
+  }
+  .btn-start:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(79,142,247,0.4); }
+  .btn-start:active { transform: translateY(0); }
+
+  /* LOADING SCREEN */
+  #loading-screen {
+    display: none;
+    text-align: center;
+    padding: 60px 0;
+  }
+  .loader-ring {
+    width: 64px;
+    height: 64px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 24px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .loading-sub { color: var(--muted); font-size: 14px; }
+  .loading-progress {
+    margin-top: 24px;
+    background: var(--border);
+    border-radius: 100px;
+    height: 4px;
+    overflow: hidden;
+    width: 240px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .loading-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 100px;
+    transition: width 0.3s;
+    width: 0%;
+  }
+
+  /* QUIZ SCREEN */
+  #quiz-screen { display: none; }
+
+  .progress-bar-wrap {
+    background: var(--border);
+    border-radius: 100px;
+    height: 5px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 100px;
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .quiz-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .quiz-counter {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .score-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(245,200,66,0.1);
+    border: 1px solid rgba(245,200,66,0.25);
+    border-radius: 100px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gold);
+  }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 20px;
+    animation: slideIn 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-num {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 14px;
+  }
+  .question-text {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .answers-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .answer-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.12s;
+    text-align: left;
+    font-family: 'Onest', sans-serif;
+    font-size: 14.5px;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.5;
+    position: relative;
+    overflow: hidden;
+  }
+  .answer-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(79,142,247,0.07);
+    transform: translateX(4px);
+  }
+  .answer-btn:disabled { cursor: default; }
+
+  .answer-letter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    background: var(--border);
+    border-radius: 7px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    transition: background 0.15s, color 0.15s;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+
+  .answer-btn.correct {
+    border-color: var(--green);
+    background: rgba(45,212,160,0.08);
+    animation: correctPulse 0.4s ease;
+  }
+  .answer-btn.correct .answer-letter {
+    background: var(--green);
+    color: #000;
+  }
+  @keyframes correctPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.01); }
+    100% { transform: scale(1); }
+  }
+
+  .answer-btn.wrong {
+    border-color: var(--red);
+    background: rgba(242,95,92,0.08);
+    animation: wrongShake 0.35s ease;
+  }
+  .answer-btn.wrong .answer-letter {
+    background: var(--red);
+    color: #fff;
+  }
+  @keyframes wrongShake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .answer-btn.dim { opacity: 0.4; }
+
+  .explanation {
+    margin-top: 16px;
+    background: rgba(45,212,160,0.06);
+    border: 1px solid rgba(45,212,160,0.2);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13.5px;
+    color: #a0f0d8;
+    line-height: 1.6;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .next-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 16px;
+    display: none;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 6px 24px rgba(79,142,247,0.25);
+  }
+  .next-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 32px rgba(79,142,247,0.35); }
+  .next-btn.show { display: block; animation: fadeIn 0.25s ease; }
+
+  /* RESULT SCREEN */
+  #result-screen { display: none; text-align: center; padding: 20px 0; }
+
+  .result-circle {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent) var(--pct, 0%), var(--border) 0%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+  .result-circle::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    background: var(--bg);
+  }
+  .result-score {
+    position: relative;
+    z-index: 1;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .result-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .result-sub { color: var(--muted); font-size: 15px; margin-bottom: 32px; }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .result-stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 10px;
+  }
+  .result-stat .n {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+  }
+  .result-stat .n.green { color: var(--green); }
+  .result-stat .n.red { color: var(--red); }
+  .result-stat .n.gold { color: var(--gold); }
+  .result-stat .l { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-secondary {
+    padding: 14px 24px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); }
+
+  .error-notice {
+    background: rgba(242,95,92,0.08);
+    border: 1px solid rgba(242,95,92,0.25);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #f9a8a6;
+    margin-top: 12px;
+    display: none;
+  }
+
+  @media(max-width: 480px) {
+    .question-card { padding: 20px; }
+    .stats-grid, .result-stats { grid-template-columns: repeat(3, 1fr); }
+    .stat-card .num { font-size: 22px; }
+    .answer-btn { font-size: 13.5px; padding: 14px 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="glow-orb orb1"></div>
+<div class="glow-orb orb2"></div>
+
+<div id="app">
+  <div class="header">
+    <div class="header-badge">🎓 Экзаменационный квиз</div>
+    <h1>Основы предпринимательства<br>и финансовой грамотности</h1>
+    <p>Проверь свои знания по финансовой системе Казахстана</p>
+  </div>
+
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="num">122</div>
+        <div class="label">Вопросов в базе</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">40</div>
+        <div class="label">Вопросов за тест</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">5</div>
+        <div class="label">Вариантов ответа</div>
+      </div>
+    </div>
+    <button class="btn-start" onclick="startQuiz()">▶ Начать тест</button>
+  </div>
+
+  <!-- LOADING SCREEN -->
+  <div id="loading-screen">
+    <div class="loader-ring"></div>
+    <div class="loading-text">Генерируем вопросы</div>
+    <div class="loading-sub">ИИ создаёт правдоподобные варианты ответов…</div>
+    <div class="loading-progress"><div class="loading-bar" id="loading-bar"></div></div>
+    <div class="error-notice" id="error-notice">
+      ⚠️ Не удалось подключиться к ИИ. Проверьте подключение к интернету и попробуйте ещё раз.
+    </div>
+    <div style="margin-top:20px;">
+      <button class="btn-secondary" id="retry-btn" onclick="startQuiz()" style="display:none;">Попробовать снова</button>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    <div class="quiz-meta">
+      <div class="quiz-counter" id="quiz-counter">Вопрос 1 / 40</div>
+      <div class="score-badge">⭐ <span id="score-display">0</span></div>
+    </div>
+    <div class="question-card">
+      <div class="question-num" id="q-num">Вопрос 1</div>
+      <div class="question-text" id="q-text"></div>
+    </div>
+    <div class="answers-grid" id="answers-grid"></div>
+    <div class="explanation" id="explanation"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Следующий вопрос →</button>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen">
+    <div class="result-circle" id="result-circle">
+      <div class="result-score" id="result-pct">0%</div>
+    </div>
+    <div class="result-title" id="result-title">Результат</div>
+    <div class="result-sub" id="result-sub"></div>
+    <div class="result-stats">
+      <div class="result-stat">
+        <div class="n green" id="r-correct">0</div>
+        <div class="l">Правильных</div>
+      </div>
+      <div class="result-stat">
+        <div class="n red" id="r-wrong">0</div>
+        <div class="l">Ошибок</div>
+      </div>
+      <div class="result-stat">
+        <div class="n gold" id="r-pct">0%</div>
+        <div class="l">Результат</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="startQuiz()">🔄 Пройти снова</button>
+      <button class="btn-start" onclick="location.reload()" style="max-width:200px;padding:14px 24px;font-size:13px;">🏠 На главную</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  { q: "Повышение финансовой грамотности населения в широком смысле, не только в отношении взаимодействия с финансовыми организациями, но и по всему комплексу вопросов, связанных с функционированием финансовых рынков?", a: "Финансовое просвещение" },
+  { q: "Данный принцип предполагает, что мероприятия Концепции финансовой грамотности должны быть доступны для всех целевых групп и включать подходы, максимально охватывающие всё население?", a: "Принцип инклюзивности" },
+  { q: "Данный принцип предусматривает систематическое исследование уровня финансовой грамотности с использованием цифровых ресурсов и анализа обращений от потребителей финансовых услуг?", a: "Принцип доказательности" },
+  { q: "Государственный орган РК, осуществляющий государственное регулирование, контроль и надзор финансового рынка и финансовых организаций, обеспечивающий защиту прав потребителей финансовых услуг?", a: "Агентство РК по регулированию и развитию финансового рынка (АРРФР)" },
+  { q: "Один из основных компонентов, измеряющих уровень финансовой грамотности с 2020 года — знания?", a: "Финансовые знания" },
+  { q: "Один из основных компонентов, измеряющих уровень финансовой грамотности с 2020 года — поведение?", a: "Финансовое поведение" },
+  { q: "Один из основных компонентов, измеряющих уровень финансовой грамотности с 2020 года — установки?", a: "Финансовые установки" },
+  { q: "Один из основных компонентов, измеряющих уровень финансовой грамотности с 2022 года — доступность?", a: "Финансовая доступность" },
+  { q: "Один из основных компонентов, измеряющих уровень финансовой грамотности с 2022 года — благополучие?", a: "Финансовое благополучие" },
+  { q: "Центральный исполнительный орган Республики Казахстан, осуществляющий руководство и межотраслевую координацию в сфере деятельности, отнесённой к его компетенции?", a: "Министерство финансов Республики Казахстан" },
+  { q: "Орган, выполняющий функции обслуживания исполнения государственного бюджета и подготовки информации о результатах исполнения республиканского и местных бюджетов?", a: "Комитет казначейства Министерства финансов РК" },
+  { q: "Орган, осуществляющий функции обеспечения своевременного и полного внесения в республиканский бюджет таможенных платежей и налогов, взимание которых возложено на таможенные органы?", a: "Комитет государственных доходов (таможенный орган)" },
+  { q: "Центральный исполнительный орган, обеспечивающий сбор и государственный контроль за полнотой и своевременностью внесения налогов и других обязательных платежей, осуществляющий подготовку налоговых законопроектов?", a: "Комитет государственных доходов Министерства финансов РК" },
+  { q: "Центральный исполнительный орган, миссией которого является создание и развитие системы государственного планирования, способствующей эффективной реализации приоритетов социально-экономического развития РК?", a: "Министерство национальной экономики Республики Казахстан" },
+  { q: "Ведомство, задачей которого является формирование стратегических целей и приоритетов, основных направлений социально-экономического развития Республики Казахстан?", a: "Министерство национальной экономики Республики Казахстан" },
+  { q: "Всеобщий стоимостной эквивалент?", a: "Деньги" },
+  { q: "Каковы формы стоимости денег согласно марксистской теории?", a: "Простая, развёрнутая, всеобщая, денежная" },
+  { q: "Один товар выражает свою стоимость в другом товаре: первый играет активную роль (относительная форма), второй — пассивную (эквивалентная форма). Какая это форма стоимости?", a: "Простая (единичная) форма стоимости" },
+  { q: "Форма стоимости, при которой стоимость одного товара может выражаться в бесконечном множестве других товаров?", a: "Развёрнутая форма стоимости" },
+  { q: "Форма стоимости, при которой бесчисленное множество товаров выражают свою стоимость в одном товаре, причём всеобщая эквивалентная форма может принадлежать любому товару?", a: "Всеобщая форма стоимости" },
+  { q: "Форма стоимости, при которой за золотом закрепилась монополия на выражение стоимостей товарного мира?", a: "Денежная форма стоимости" },
+  { q: "В чём находит выражение сущность денег как экономической категории?", a: "В функциях денег" },
+  { q: "Свойство денег, проявляющееся в процессе товарного обращения, когда часть денежных доходов населения превращается в различные товары и услуги?", a: "Покупательная способность денег" },
+  { q: "Свойство денег, состоящее в том, что приравнивание содержащегося в товарах труда происходит через сопоставление цен товаров с деньгами?", a: "Представительная стоимость денег" },
+  { q: "Свойство денег, состоящее в том, что товары выражают и измеряют заключённый в них общественный труд во внешней, вещной мере — в денежной стоимости?", a: "Стоимость денег" },
+  { q: "Форма социальной защиты, охватывающая широкий спектр отношений по материальной поддержке нетрудоспособных и неработающих членов общества?", a: "Социальное обеспечение" },
+  { q: "Форма социальной защиты, связанная с трудовой деятельностью человека и формированием фондов для выплат, зависящих от результатов этой деятельности?", a: "Социальное страхование" },
+  { q: "Форма социальной защиты, распространяющаяся на многие категории населения, находящихся за «чертой бедности»?", a: "Социальная помощь" },
+  { q: "Затраты, которые включаются в издержки производства и формируются из выручки от реализации продукции; их нормы зависят от экономических условий деятельности предприятия?", a: "Амортизационные отчисления" },
+  { q: "Согласно классической теории, какие функции выполняют деньги?", a: "Мера стоимости, средство обращения, средство платежа, средство накопления, мировые деньги" },
+  { q: "Функция денег — способность измерять стоимость всех товаров и служить посредником при определении цены?", a: "Мера стоимости" },
+  { q: "Функция денег, при которой они постоянно находятся в движении в сфере обращения, опосредуя процесс купли-продажи?", a: "Средство обращения" },
+  { q: "Функция денег, при которой товары и услуги предоставляются в потребление с отсрочкой платежа, и деньги служат средством погашения долгового обязательства?", a: "Средство платежа" },
+  { q: "Функция денег, при которой кредитные и бумажные деньги покидают сферу обращения и накапливаются на различных видах счетов?", a: "Средство накопления (сбережения)" },
+  { q: "Функция денег, при которой они обслуживают международное денежное обращение?", a: "Мировые деньги" },
+  { q: "Кто может являться владельцами электронных денег?", a: "Физические и юридические лица" },
+  { q: "Какие виды платёжных карт существуют?", a: "Дебетовые, кредитные, овердрафтные, предоплаченные карты" },
+  { q: "С помощью этой карты можно снимать наличные в банкоматах и расплачиваться в магазинах, но только в пределах остатка средств на счёте?", a: "Дебетовая карта" },
+  { q: "Вид возобновляемого банковского займа, позволяющий тратить средства в пределах кредитного лимита?", a: "Кредитная карта" },
+  { q: "Гибрид дебетовой и кредитной карт: можно пользоваться деньгами в пределах остатка на счёте, а также уходить в минус?", a: "Овердрафтная карта" },
+  { q: "Карта с балансом, ограниченным деньгами, внесёнными при оформлении; не содержит имени владельца, используется как подарок?", a: "Предоплаченная карта" },
+  { q: "Платёжные системы, карты которых обслуживаются практически во всём мире?", a: "Международные платёжные системы (Visa, Mastercard)" },
+  { q: "Платёжные системы, карты которых обслуживаются только в определённой стране или ряде стран?", a: "Локальные (национальные) платёжные системы" },
+  { q: "Что позволяет интернет-магазинам принимать платежи с банковских карт через онлайн-системы?", a: "Платёжный шлюз" },
+  { q: "Посредники между магазинами и различными методами оплаты, предоставляющие единый интерфейс для интеграции разнообразных платёжных систем?", a: "Платёжные агрегаторы" },
+  { q: "Цифровые счета, позволяющие пользователям хранить деньги и проводить онлайн-транзакции?", a: "Электронные кошельки" },
+  { q: "Совершение противоправных действий в сфере денежного обращения путём обмана, злоупотребления доверием и других манипуляций с целью незаконного обогащения?", a: "Финансовое мошенничество" },
+  { q: "Мошеннические схемы, основанные на обеспечении дохода через привлечение других участников «пирамиды» или вложения под высокие проценты?", a: "Финансовые пирамиды" },
+  { q: "Установка на банкоматы нештатного оборудования, которое фиксирует данные банковской карты (информацию с магнитной полосы и вводимый PIN-код) для последующего хищения средств?", a: "Скимминг" },
+  { q: "Технология интернет-мошенничества, заключающаяся в краже личных конфиденциальных данных (паролей, данных банковских карт) посредством спамерской рассылки или почтовых червей?", a: "Фишинг" },
+  { q: "Продвинутая версия фишинга, при которой пользователей переводят на фальшивый веб-сайт для кражи конфиденциальной информации?", a: "Фарминг" },
+  { q: "Электронное письмо с просьбой о помощи в переводе крупной денежной суммы, из которой 20–30% должно получить лицо, предоставляющее свой счёт?", a: "Нигерийские письма (мошенничество 419)" },
+  { q: "Вид сетевого мошенничества, представляющий собой обманные клики на рекламную ссылку лицом, не заинтересованным в рекламном объявлении?", a: "Кликфрод (Click fraud)" },
+  { q: "Механизм обмана пользователей интернета, при котором злоумышленник заманивает на внешне безобидную страницу или внедряет вредоносный код для получения доступа к конфиденциальной информации?", a: "Социальная инженерия в интернете" },
+  { q: "Специфичный механизм функционирования торгового счёта, технически упрощающий процесс передачи средств в доверительное управление выбранному управляющему для операций на финансовых рынках?", a: "PAMM-счёт" },
+  { q: "Высокодоходная инвестиционная программа, капитал которой формируется из взносов пользователей сети Интернет?", a: "HYIP (хайп-проект)" },
+  { q: "Процесс планирования и управления личной финансовой деятельностью: получение дохода, расходы, сбережения, инвестирование и защита?", a: "Личные финансы" },
+  { q: "Каковы функции личных финансов?", a: "Распределительная, регулирующая, инвестиционная функции" },
+  { q: "Функция личных финансов, в рамках которой распределяется стоимость ВВП и национального дохода между людьми, государством, предприятиями и индивидуумами внутри семьи?", a: "Распределительная функция личных финансов" },
+  { q: "Функция личных финансов, роль которой значительно возросла в условиях развития рыночных отношений и сокращения общественных фондов потребления?", a: "Регулирующая функция личных финансов" },
+  { q: "Функция личных финансов, состоящая в том, что домашние хозяйства являются одними из основных поставщиков финансовых ресурсов для экономики?", a: "Инвестиционная функция личных финансов" },
+  { q: "Совокупный фонд денежных средств, находящийся в распоряжении семьи?", a: "Семейный бюджет" },
+  { q: "Что включает состав финансовых ресурсов домохозяйств?", a: "Собственные, заёмные и привлечённые средства" },
+  { q: "Средства, заработанные каждым членом семьи: зарплата, доход от подсобного хозяйства, прибыль от коммерческой деятельности?", a: "Собственные средства домохозяйства" },
+  { q: "Средства в форме полученного кредита у кредитных организаций, дивиденды, проценты?", a: "Заёмные и привлечённые средства домохозяйства" },
+  { q: "Пенсии, пособия, ссуды из бюджетов и внебюджетных социальных фондов?", a: "Средства, поступающие в порядке перераспределения" },
+  { q: "Источник денежных поступлений, которые человек получает и использует для поддержки себя и своей семьи; отправная точка финансового планирования?", a: "Доход" },
+  { q: "Пенсии, адресная социальная и жилищная помощь, пособия и стипендии — это…?", a: "Трансфертные доходы (социальные выплаты)" },
+  { q: "В каком году было зарегистрировано акционерное общество «Государственный фонд социального страхования» Республики Казахстан?", a: "В 2004 году" },
+  { q: "На какие виды подразделяется обязательное социальное страхование в РК?", a: "На случай потери дохода в связи с трудовым увечьем, болезнью, беременностью, потерей кормильца, достижением пенсионного возраста и потерей работы" },
+  { q: "Организации, обеспечивающие комплекс услуг лицам и семьям в трудной жизненной ситуации, направленных на создание равных возможностей участия в жизни общества?", a: "Организации, оказывающие специальные социальные услуги" },
+  { q: "Что входит в гарантированный объём специальных социальных услуг (обслуживание на дому)?", a: "Социальное обслуживание на дому" },
+  { q: "Что входит в гарантированный объём специальных социальных услуг (стационарные)?", a: "Стационарное социальное обслуживание" },
+  { q: "Каковы основания для получения специальных социальных услуг?", a: "Инвалидность, пожилой возраст, сиротство, малообеспеченность, насилие, зависимость от психоактивных веществ" },
+  { q: "Фактические затраты на приобретение материальных и духовных ценностей, необходимых для продолжения жизни человека?", a: "Расходы домохозяйства" },
+  { q: "Баланс фактических доходов и расходов домашнего хозяйства за определённый период времени (месяц, квартал, год)?", a: "Бюджет домашнего хозяйства" },
+  { q: "Составление финансового плана для одного человека или семьи, отражающего текущее финансовое состояние, личные цели и средства их достижения?", a: "Личное финансовое планирование" },
+  { q: "Личный план действий по достижению желаемых финансовых целей?", a: "Личный финансовый план" },
+  { q: "Обязательные платежи, взимаемые государством с налогоплательщиков по ставке, установленной законодательством?", a: "Налоги" },
+  { q: "Принудительное изъятие государственными налоговыми структурами денежных средств с физических и юридических лиц для осуществления государством своих функций?", a: "Налогообложение" },
+  { q: "Функция налогов, реализуемая за счёт налогового контроля и санкций, обеспечивающих максимальную собираемость налогов и препятствующих уклонению?", a: "Контрольная функция налогов" },
+  { q: "Функция налогов, состоящая в перераспределении общественных доходов в пользу более слабых и незащищённых категорий граждан?", a: "Социальная (распределительная) функция налогов" },
+  { q: "Функция налогов, позволяющая государству отслеживать своевременность и полноту поступлений в бюджет и сопоставлять величину финансовых ресурсов?", a: "Контрольная функция налогов" },
+  { q: "Функция налогов, направленная на решение посредством налоговых механизмов задач экономической политики государства?", a: "Регулирующая функция налогов" },
+  { q: "Подфункция налогов, реализуемая через систему льгот и освобождений, направленная на поддержку развития тех или иных экономических процессов?", a: "Стимулирующая подфункция налогов" },
+  { q: "Подфункция налогов, направленная на установление через налоговое бремя препятствий для развития каких-либо экономических процессов?", a: "Дестимулирующая подфункция налогов" },
+  { q: "Подфункция налогов, предназначенная для аккумуляции средств на восстановление используемых ресурсов (отчисления на воспроизводство минерально-сырьевой базы, плата за воду)?", a: "Воспроизводственная подфункция налогов" },
+  { q: "Налоги, взимаемые с экономических агентов за доходы от факторов производства?", a: "Прямые налоги" },
+  { q: "Налоги на товары и услуги, включённые в саму цену на предметы потребления?", a: "Косвенные налоги" },
+  { q: "Налоги, которые государство устанавливает вне зависимости от уровня дохода экономического агента?", a: "Аккордные (паушальные) налоги" },
+  { q: "Налоги, составляющие определённый процент от дохода?", a: "Подоходные налоги" },
+  { q: "Налоги, у которых средняя налоговая ставка повышается с увеличением уровня дохода?", a: "Прогрессивные налоги" },
+  { q: "Налоги, у которых средняя ставка снижается при увеличении уровня дохода (при росте дохода ставка падает, при падении — растёт)?", a: "Регрессивные налоги" },
+  { q: "Налоги, ставка которых не зависит от величины облагаемого дохода?", a: "Пропорциональные налоги" },
+  { q: "Вид налогообложения, взимаемый с физических лиц с получаемого ими дохода?", a: "Индивидуальный подоходный налог (ИПН)" },
+  { q: "Налог, рассчитываемый в зависимости от размера заработной платы работника?", a: "Индивидуальный подоходный налог (ИПН)" },
+  { q: "Гарантия государства на получение работником оплаты труда не ниже определённого порога?", a: "Минимальная заработная плата (МЗП)" },
+  { q: "Юридическое лицо, осуществляющее деятельность по привлечению пенсионных взносов и пенсионным выплатам в Республике Казахстан?", a: "Единый накопительный пенсионный фонд (ЕНПФ)" },
+  { q: "Отчисления, которые предприниматели ежемесячно уплачивают за себя и сотрудников с 1 января 2024 года?", a: "Обязательные пенсионные взносы работодателя (ОПВР)" },
+  { q: "На какой орган возложен контроль за своевременностью и полнотой уплаты обязательных пенсионных взносов работодателем?", a: "Комитет государственных доходов Министерства финансов РК" },
+  { q: "Комплекс правовых, экономических и организационных мер по оказанию медицинской помощи за счёт активов фонда социального медицинского страхования?", a: "Обязательное социальное медицинское страхование (ОСМС)" },
+  { q: "Останутся ли все экстренные медицинские услуги в гарантированном бесплатном пакете?", a: "Да, экстренная медицинская помощь остаётся бесплатной" },
+  { q: "Взнос, который необходимо уплатить государству при наличии в собственности земли или здания?", a: "Налог на имущество и земельный налог" },
+  { q: "Система эффективного контроля доходов и имущества физических лиц для борьбы с теневой экономикой и коррупционными проявлениями?", a: "Всеобщее декларирование" },
+  { q: "Навыки финансово грамотного человека?", a: "Планирование бюджета, управление долгами, сбережение, инвестирование, защита от мошенничества" },
+  { q: "Элементы финансовой грамотности?", a: "Финансовые знания, умения, установки и поведение" },
+  { q: "Экономическая категория, отражающая экономические отношения в процессе воспроизводства через создание и использование фондов денежных средств на основе движения стоимости?", a: "Финансы" },
+  { q: "Экономическая категория, проявляющая свою сущность через возвратность, платность, срочность?", a: "Кредит" },
+  { q: "Совокупность каких компонентов понимается под финансовой грамотностью?", a: "Знания, навыки, установки и поведение в области финансов" },
+  { q: "Показатель, затрагивающий комплекс показателей обеспечения населения жизненно необходимыми финансовыми услугами, наличие финансовой инфраструктуры и уровень цифровизации финансового рынка?", a: "Финансовая доступность" },
+  { q: "Базис финансовой грамотности, который начинается с планирования семейного бюджета, в том числе на длительную перспективу?", a: "Финансовое планирование" },
+  { q: "Базовое понимание рисков и доходности, процентных ставок, инфляции, различия между наличными и безналичными платежами, принципов функционирования финансового рынка?", a: "Финансовые знания" },
+  { q: "Умение потребителя читать договор и понимать условия, сравнивать однородные услуги, рассчитывать будущие расходы и понимать, как минимизировать риски?", a: "Финансовые навыки (умения)" },
+  { q: "Звено финансовой системы, которое вступает в отношения своими денежными средствами с общегосударственной финансовой системой и предприятиями?", a: "Финансы домашних хозяйств" },
+  { q: "Какими качествами должен обладать финансово грамотный гражданин?", a: "Умение составлять бюджет, оценивать риски, понимать финансовые инструменты и защищаться от мошенничества" },
+  { q: "Часть финансовых ресурсов, специально выделенная для целевого использования?", a: "Финансовый фонд" },
+  { q: "Принципы обеспечения финансового благополучия граждан?", a: "Планирование, сбережение, инвестирование, страхование, финансовая защита" },
+  { q: "Негативное последствие недостаточного уровня финансовой грамотности — высокая…?", a: "Высокая закредитованность населения" },
+  { q: "Негативные последствия недостаточного уровня финансовой грамотности во многих странах?", a: "Закредитованность, уязвимость к мошенничеству, недостаточные пенсионные накопления" },
+  { q: "Цель деятельности Национального Банка Республики Казахстан?", a: "Обеспечение стабильности цен в Республике Казахстан" },
+  { q: "По характеру выполняемых операций банки подразделяются на?", a: "Универсальные и специализированные банки" },
+  { q: "Функция налогов, благодаря которой реализуется главное предназначение налогов: формирование и мобилизация финансовых ресурсов государства?", a: "Фискальная функция налогов" }
+];
+
+const TOTAL_QUIZ = 40;
+let quizQuestions = [];
+let currentIdx = 0;
+let score = 0;
+let answered = false;
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+async function generateWrongAnswers(question, correctAnswer) {
+  const prompt = `Ты создаёшь варианты для теста по финансовой грамотности Казахстана.
+
+Вопрос: "${question}"
+Правильный ответ: "${correctAnswer}"
+
+Создай ровно 4 НЕПРАВИЛЬНЫХ варианта ответа. Требования:
+1. Каждый неправильный ответ должен быть примерно такой же длины (в символах) как правильный ответ: "${correctAnswer}" (${correctAnswer.length} символов)
+2. Неправильные ответы должны звучать правдоподобно, быть из той же тематики
+3. Они должны быть явно неправильными по содержанию, но похожими по форме
+4. Используй русский язык, терминологию финансовой грамотности и экономики Казахстана
+
+Ответь ТОЛЬКО JSON массивом из 4 строк, без пояснений, без markdown:
+["неправильный1", "неправильный2", "неправильный3", "неправильный4"]`;
+
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 1000,
+      messages: [{ role: "user", content: prompt }]
+    })
+  });
+
+  if (!response.ok) throw new Error(`API error: ${response.status}`);
+  const data = await response.json();
+  const text = data.content.map(b => b.text || "").join("").trim();
+  const clean = text.replace(/```json|```/g, "").trim();
+  return JSON.parse(clean);
+}
+
+async function startQuiz() {
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('loading-screen').style.display = 'block';
+  document.getElementById('error-notice').style.display = 'none';
+  document.getElementById('retry-btn').style.display = 'none';
+
+  const bar = document.getElementById('loading-bar');
+  bar.style.width = '0%';
+
+  // Pick 40 random questions
+  const selected = shuffle([...ALL_QUESTIONS]).slice(0, TOTAL_QUIZ);
+  quizQuestions = [];
+  score = 0;
+  currentIdx = 0;
+
+  try {
+    for (let i = 0; i < selected.length; i++) {
+      const { q, a } = selected[i];
+      bar.style.width = ((i / selected.length) * 100) + '%';
+
+      let wrongAnswers;
+      try {
+        wrongAnswers = await generateWrongAnswers(q, a);
+      } catch (e) {
+        // Fallback: pick from other correct answers as wrong options
+        const others = shuffle(ALL_QUESTIONS.filter(x => x.a !== a)).slice(0, 4).map(x => x.a);
+        wrongAnswers = others;
+      }
+
+      // Pad/trim wrong answers to match correct length approximately
+      const allOptions = shuffle([a, ...wrongAnswers.slice(0, 4)]);
+      quizQuestions.push({ question: q, correct: a, options: allOptions });
+
+      bar.style.width = (((i + 1) / selected.length) * 100) + '%';
+    }
+
+    bar.style.width = '100%';
+    setTimeout(() => {
+      document.getElementById('loading-screen').style.display = 'none';
+      document.getElementById('quiz-screen').style.display = 'block';
+      renderQuestion();
+    }, 400);
+
+  } catch (err) {
+    console.error(err);
+    document.getElementById('error-notice').style.display = 'block';
+    document.getElementById('retry-btn').style.display = 'inline-block';
+  }
+}
+
+function renderQuestion() {
+  const q = quizQuestions[currentIdx];
+  answered = false;
+
+  // Progress
+  const pct = ((currentIdx) / TOTAL_QUIZ) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('quiz-counter').textContent = `Вопрос ${currentIdx + 1} / ${TOTAL_QUIZ}`;
+  document.getElementById('score-display').textContent = score;
+  document.getElementById('q-num').textContent = `Вопрос ${currentIdx + 1}`;
+  document.getElementById('q-text').textContent = q.question;
+
+  const grid = document.getElementById('answers-grid');
+  grid.innerHTML = '';
+
+  const letters = ['А', 'Б', 'В', 'Г', 'Д'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.innerHTML = `<span class="answer-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(btn, opt, q.correct);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('explanation').style.display = 'none';
+  document.getElementById('explanation').textContent = '';
+  const nb = document.getElementById('next-btn');
+  nb.className = 'next-btn';
+  nb.textContent = currentIdx < TOTAL_QUIZ - 1 ? 'Следующий вопрос →' : 'Завершить тест ✓';
+}
+
+function selectAnswer(btn, selected, correct) {
+  if (answered) return;
+  answered = true;
+
+  const btns = document.querySelectorAll('.answer-btn');
+  btns.forEach(b => { b.disabled = true; });
+
+  if (selected === correct) {
+    btn.classList.add('correct');
+    score++;
+    document.getElementById('score-display').textContent = score;
+    const exp = document.getElementById('explanation');
+    exp.textContent = '✓ Правильно! ' + correct;
+    exp.style.display = 'block';
+  } else {
+    btn.classList.add('wrong');
+    // Find and highlight correct
+    btns.forEach(b => {
+      const text = b.querySelector('span:last-child').textContent;
+      if (text === correct) b.classList.add('correct');
+      else if (text !== selected) b.classList.add('dim');
+    });
+    const exp = document.getElementById('explanation');
+    exp.textContent = '✗ Неверно. Правильный ответ: ' + correct;
+    exp.style.background = 'rgba(242,95,92,0.06)';
+    exp.style.borderColor = 'rgba(242,95,92,0.2)';
+    exp.style.color = '#f9a8a6';
+    exp.style.display = 'block';
+  }
+
+  const nb = document.getElementById('next-btn');
+  nb.classList.add('show');
+}
+
+function nextQuestion() {
+  currentIdx++;
+  if (currentIdx >= TOTAL_QUIZ) {
+    showResult();
+  } else {
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'block';
+
+  const pct = Math.round((score / TOTAL_QUIZ) * 100);
+  document.getElementById('r-correct').textContent = score;
+  document.getElementById('r-wrong').textContent = TOTAL_QUIZ - score;
+  document.getElementById('r-pct').textContent = pct + '%';
+  document.getElementById('result-pct').textContent = pct + '%';
+
+  const circle = document.getElementById('result-circle');
+  circle.style.setProperty('--pct', `${pct * 3.6}deg`);
+  circle.style.background = `conic-gradient(${pct >= 60 ? 'var(--green)' : pct >= 40 ? 'var(--gold)' : 'var(--red)'} ${pct}%, var(--border) 0%)`;
+  document.getElementById('result-pct').style.color = pct >= 60 ? 'var(--green)' : pct >= 40 ? 'var(--gold)' : 'var(--red)';
+
+  let title, sub;
+  if (pct >= 90) { title = '🏆 Отличный результат!'; sub = 'Вы отлично знаете предмет. Блестящий результат!'; }
+  else if (pct >= 70) { title = '👍 Хороший результат!'; sub = 'Хорошие знания! Есть небольшие пробелы, которые можно восполнить.'; }
+  else if (pct >= 50) { title = '📚 Нужно подтянуть знания'; sub = 'Базовые знания есть, но стоит повторить материал.'; }
+  else { title = '💪 Необходимо повторение'; sub = 'Рекомендуем тщательно повторить материал курса.'; }
+
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-sub').textContent = sub + ` Правильных ответов: ${score} из ${TOTAL_QUIZ}.`;
+}
+</script>
+</body>
+</html>
